@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Git Dev App</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="container">
+    <h1>GitHub Profile README Generator</h1>
+    <p>Generate a dynamic GitHub Profile README with your stats!</p>
+
+    <div id="login-section">
+      <a href="/auth/github" class="login-button">Login with GitHub</a>
+    </div>
+
+    <div id="generator-section" style="display: none;">
+      <h2>Your GitHub Stats</h2>
+      <div class="user-info">
+        <img id="avatar" src="" alt="User Avatar" class="avatar">
+        <h3 id="name"></h3>
+        <p>@<span id="username"></span></p>
+        <p><strong>Bio:</strong> <span id="bio"></span></p>
+        <p><strong>Location:</strong> <span id="location"></span></p>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <h4>Public Repos</h4>
+          <p id="public-repos"></p>
+        </div>
+        <div class="stat-card">
+          <h4>Total Stars</h4>
+          <p id="total-stars"></p>
+        </div>
+        <div class="stat-card">
+          <h4>Total Forks</h4>
+          <p id="total-forks"></p>
+        </div>
+        <div class="stat-card">
+          <h4>Top Languages</h4>
+          <p id="top-languages"></p>
+        </div>
+      </div>
+
+      <h3>Generated README Markdown:</h3>
+      <textarea id="readme-output" rows="10" readonly></textarea>
+      <button id="copy-button" class="action-button">Copy to Clipboard</button>
+      <div id="copy-feedback" class="feedback"></div>
+    </div>
+  </div>
+
+  <script>
+    window.onload = () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const dataParam = urlParams.get('data');
+
+      if (dataParam) {
+        const stats = JSON.parse(decodeURIComponent(dataParam));
+
+        // Hide login, show generator
+        document.getElementById('login-section').style.display = 'none';
+        document.getElementById('generator-section').style.display = 'block';
+
+        // Populate user info
+        document.getElementById('avatar').src = stats.avatar_url;
+        document.getElementById('name').textContent = stats.name || 'GitHub User';
+        document.getElementById('username').textContent = stats.username;
+        document.getElementById('bio').textContent = stats.bio || 'No bio provided.';
+        document.getElementById('location').textContent = stats.location || 'Not specified.';
+
+        // Populate stats
+        document.getElementById('public-repos').textContent = stats.public_repos_count;
+        document.getElementById('total-stars').textContent = stats.total_stars;
+        document.getElementById('total-forks').textContent = stats.total_forks;
+        document.getElementById('top-languages').textContent = stats.top_languages || 'N/A';
+
+        // Generate README Markdown
+        const readmeMarkdown = `
+# Hi, I'm ${stats.name || stats.username}! 👋
+
+---
+
+### About Me:
+- 🌐 **GitHub:** [${stats.username}](${stats.github_url})
+- 📍 **Location:** ${stats.location || 'Currently exploring the world!'}
+- 💬 **Bio:** ${stats.bio || 'Passionate developer coding my way through new challenges.'}
+
+---
+
+### My GitHub Journey:
+- 🚀 **Public Repositories:** ${stats.public_repos_count}
+- ⭐ **Total Stars Received:** ${stats.total_stars}
+- 🍴 **Total Forks:** ${stats.total_forks}
+- 💻 **Top Languages:** ${stats.top_languages || 'Always learning something new!'}
+
+---
+
+### Things I'm Working On:
+### Connect with Me:
+`;
+        document.getElementById('readme-output').value = readmeMarkdown.trim();
+
+        // Copy to clipboard functionality
+        document.getElementById('copy-button').addEventListener('click', () => {
+          const readmeTextarea = document.getElementById('readme-output');
+          readmeTextarea.select();
+          document.execCommand('copy');
+
+          const feedback = document.getElementById('copy-feedback');
+          feedback.textContent = 'Copied!';
+          feedback.style.opacity = 1;
+          setTimeout(() => {
+            feedback.style.opacity = 0;
+          }, 2000);
+        });
+
+        // Clean the URL
+        window.history.replaceState({}, document.title, "/");
+      }
+    };
+  </script>
+
+</body>
+</html>
